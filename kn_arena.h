@@ -79,7 +79,6 @@ KN_ARENA_DEF void kn_arena_set_allocator_aligned(Arena *arena, size_t align);
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
-#include <nmmintrin.h>
 
 // INFO: we are wrapping our allocator functions to have the same interface/api no matter the allocator used
 
@@ -90,7 +89,7 @@ static Region *kn_new_region(Arena *arena, size_t capacity) {
 KN_ARENA_DEF Arena *kn_arena_init(void *allocator_fptr, size_t alignment, size_t capacity) {
 	Arena *out = malloc(sizeof(Arena));
 	assert(out);
-	size_t _alignment = ((alignment >= KN_ARENA_MIN_ALIGNMENT) && ((_mm_popcnt_u64(alignment)) == 1)) ? alignment : 64;
+	size_t _alignment = ((alignment >= KN_ARENA_MIN_ALIGNMENT) && ((alignment & (alignment - 1)) == 0)) ? alignment : 64;
 	size_t misalignment = capacity & (_alignment - 1);
 	size_t _capacity = (misalignment == 0) ? capacity : capacity + _alignment - misalignment;
 
