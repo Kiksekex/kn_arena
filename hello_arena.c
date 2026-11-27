@@ -7,7 +7,7 @@
 
 int main(void)
 {
-	Arena *a_tmp = kn_arena_init(&kn_arena_set_allocator_std, 8, 256);
+	Arena *a_tmp = kn_arena_init(&kn_arena_set_allocator_aligned, 8, 256);
 	char *str = kn_arena_alloc(a_tmp, strlen("Hello Arenas!") + 1);
 	strcpy(str, "Hello Arenas!");
 	puts(str);

@@ -88,7 +88,10 @@ static Region *kn_new_region(Arena *arena, size_t capacity) {
 
 KN_ARENA_DEF Arena *kn_arena_init(void *allocator_fptr, size_t alignment, size_t capacity) {
 	Arena *out = malloc(sizeof(Arena));
+	struct _allocator *allocator = malloc(sizeof(struct _allocator));
 	assert(out);
+	assert(allocator);
+	out->allocator = allocator;
 	size_t _alignment = ((alignment >= KN_ARENA_MIN_ALIGNMENT) && ((alignment & (alignment - 1)) == 0)) ? alignment : 64;
 	size_t misalignment = capacity & (_alignment - 1);
 	size_t _capacity = (misalignment == 0) ? capacity : capacity + _alignment - misalignment;
@@ -127,6 +130,7 @@ static void kn_arena_region_free(Region *region) {
 
 KN_ARENA_DEF void kn_arena_free(Arena *arena) {
 	arena->allocator->arena_free(arena);
+	free(arena);
 }
 
 // allocator implementations 
@@ -152,6 +156,8 @@ static void kn_arena_free_std(Arena *arena) {
 		next = current->next;
 		kn_arena_region_free(current);
 	}
+	free(arena->allocator);
+	arena->allocator = NULL;
 	arena->begin = NULL;
 	arena->end = NULL;
 }
